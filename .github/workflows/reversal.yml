@@ -1,0 +1,31 @@
+name: Reversal watch
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: reversal-watch
+permissions:
+  contents: read
+jobs:
+  reversal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: reversal_state.json
+          key: reversal-${{ github.run_id }}
+          restore-keys: reversal-
+      - run: python reversal_monitor.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('reversal_state.json') != ''
+        with:
+          path: reversal_state.json
+          key: reversal-${{ github.run_id }}
