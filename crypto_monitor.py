@@ -102,12 +102,14 @@ def load_state():
         return {}
 
 def notify(text):
-    hook = os.getenv("DISCORD_WEBHOOK")
-    if not hook:
+    topic = os.getenv("NTFY_TOPIC")
+    if not topic:
         return
     req = urllib.request.Request(
-        hook, data=json.dumps({"content": text[:1990]}).encode(),
-        headers={"Content-Type": "application/json", "User-Agent": "crypto-monitor"})
+        "https://ntfy.sh/" + topic.strip(),
+        data=text.replace("**", "").encode(),
+        headers={"Title": "Crypto signal", "Priority": "high",
+                 "User-Agent": "crypto-monitor"})
     urllib.request.urlopen(req, timeout=20).close()
 
 def run_once():
